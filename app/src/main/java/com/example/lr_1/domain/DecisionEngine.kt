@@ -14,7 +14,6 @@ class DecisionEngine(
 
     fun updateThreshold(value: Float) {
         criticalThreshold = validatedThreshold(value)
-        critical = false
     }
 
     fun reset() {
@@ -34,7 +33,7 @@ class DecisionEngine(
     }
 
     private fun validatedThreshold(value: Float): Float {
-        require(value.isFinite() && value in MIN_THRESHOLD..MAX_THRESHOLD)
+        require(isAlarmThreshold(value))
         return value
     }
 

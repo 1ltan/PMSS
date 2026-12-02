@@ -10,3 +10,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+/app/google-services.json
+*.jks
+*.keystore
+/.signing/
+password.dpapi
+*-debug.log
+/tmp/
+/LR6_local_backup/
+*.apk
+*.aab
+*.hprof

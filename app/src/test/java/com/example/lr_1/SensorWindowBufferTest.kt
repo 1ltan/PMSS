@@ -1,8 +1,8 @@
 package com.example.lr_1
 
 import com.example.lr_1.domain.Acceleration
-import com.example.lr_1.ml.BlindStateClassifier
-import com.example.lr_1.ml.SensorWindowBuffer
+import com.example.lr_1.domain.BlindFeatures
+import com.example.lr_1.domain.SensorWindowBuffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,10 +36,10 @@ class SensorWindowBufferTest {
     fun `stationary gravity produces near zero features`() {
         val window = List(SensorWindowBuffer.WINDOW_SIZE) { Acceleration(0f, 0f, 9.80665f) }
 
-        val features = BlindStateClassifier.preprocess(window)
+        val features = BlindFeatures.preprocess(window)
 
-        assertEquals(BlindStateClassifier.FEATURE_COUNT, features.size)
-        assertArrayEquals(FloatArray(BlindStateClassifier.FEATURE_COUNT), features, 1e-5f)
+        assertEquals(BlindFeatures.FEATURE_COUNT, features.size)
+        assertArrayEquals(FloatArray(BlindFeatures.FEATURE_COUNT), features, 1e-5f)
     }
 
     @Test
@@ -49,7 +49,7 @@ class SensorWindowBufferTest {
             else Acceleration(9.80665f, 0f, 0f)
         }
 
-        val features = BlindStateClassifier.preprocess(window)
+        val features = BlindFeatures.preprocess(window)
 
         assertTrue(features.drop(SensorWindowBuffer.WINDOW_SIZE).any { it > 1f })
     }

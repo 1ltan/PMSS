@@ -1,7 +1,7 @@
 package com.example.lr_1
 
-import com.example.lr_1.helpers.ble.SmartBlindGattProfile
-import com.example.lr_1.protocol.BlindCommand
+import com.example.lr_1.domain.ble.SmartBlindGattProfile
+import com.example.lr_1.domain.ble.BlindCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "reports": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        "$reading": {
+          ".write": "auth !== null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['deviceId', 'timestamp', 'value', 'type', 'x', 'y', 'z', 'actionTriggered']) && newData.child('deviceId').val() === 'SMART-BLIND-19' && newData.child('timestamp').isNumber() && newData.child('value').isNumber() && newData.child('value').val() >= 0 && newData.child('value').val() <= 90 && newData.child('actionTriggered').isBoolean()"
+        }
+      }
+    },
+    "commands": {
+      "$uid": {
+        "19": { ".read": "auth !== null && auth.uid === $uid" }
+      }
+    }
+  }
+}

@@ -4,30 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.example.lr_1.analytics.SensorViewModel
-import com.example.lr_1.monitor.SmartBlindAction
-import com.example.lr_1.monitor.SmartBlindScreen
-import com.example.lr_1.monitor.SmartBlindViewModel
-import com.example.lr_1.ui.theme.LR_1Theme
-import kotlinx.coroutines.launch
+import com.example.lr_1.presentation.analytics.SensorViewModel
+import com.example.lr_1.presentation.monitor.SmartBlindAction
+import com.example.lr_1.presentation.monitor.SmartBlindScreen
+import com.example.lr_1.presentation.monitor.SmartBlindViewModel
+import com.example.lr_1.presentation.theme.LR_1Theme
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: SmartBlindViewModel by viewModels()
-    private val sensorViewModel: SensorViewModel by viewModels()
+    private val viewModel: SmartBlindViewModel by viewModel()
+    private val sensorViewModel: SensorViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.sensorSamples.collect(sensorViewModel::onSensorSample)
-            }
-        }
-        setContent { LR_1Theme { SmartBlindScreen(viewModel, sensorViewModel) } }
+        val analytics = sensorViewModel
+        setContent { LR_1Theme { SmartBlindScreen(viewModel, analytics) } }
     }
 
     override fun onResume() {

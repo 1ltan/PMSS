@@ -1,8 +1,8 @@
 package com.example.lr_1
 
-import com.example.lr_1.repository.SensorReading
-import com.example.lr_1.repository.toPayload
-import com.example.lr_1.repository.toRecord
+import com.example.lr_1.domain.SensorReading
+import com.example.lr_1.data.remote.toPayload
+import com.example.lr_1.data.local.toRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

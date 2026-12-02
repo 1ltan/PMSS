@@ -1,4 +1,5 @@
 import java.util.Properties
+import groovy.json.JsonSlurper
 
 plugins {
     alias(libs.plugins.android.application)
@@ -11,8 +12,26 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
-fun localString(name: String, fallback: String): String =
-    localProperties.getProperty(name, fallback).replace("\\", "\\\\").replace("\"", "\\\"")
+fun quoted(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+fun localString(name: String, fallback: String = ""): String =
+    quoted(providers.gradleProperty(name).orElse(localProperties.getProperty(name, fallback)).get())
+
+val firebaseConfig = file("google-services.json").takeIf { it.isFile }?.let {
+    JsonSlurper().parse(it) as Map<*, *>
+}
+val firebaseProject = firebaseConfig?.get("project_info") as? Map<*, *>
+val firebaseClient = (firebaseConfig?.get("client") as? List<*>).orEmpty()
+    .filterIsInstance<Map<*, *>>()
+    .firstOrNull {
+        val client = it["client_info"] as? Map<*, *>
+        val android = client?.get("android_client_info") as? Map<*, *>
+        android?.get("package_name") == "com.example.lr_1"
+    }
+val firebaseAppId = (firebaseClient?.get("client_info") as? Map<*, *>)?.get("mobilesdk_app_id")
+val firebaseApiKey = ((firebaseClient?.get("api_key") as? List<*>)?.firstOrNull() as? Map<*, *>)
+    ?.get("current_key")
 
 android {
     namespace = "com.example.lr_1"
@@ -31,21 +50,30 @@ android {
         buildConfigField(
             "String",
             "CLOUD_BASE_URL",
-            "\"${localString("CLOUD_BASE_URL", "https://jsonplaceholder.typicode.com/")}\"",
+            localString("CLOUD_BASE_URL", "https://jsonplaceholder.typicode.com/"),
         )
         buildConfigField(
             "String",
             "CLOUD_UPLOAD_PATH",
-            "\"${localString("CLOUD_UPLOAD_PATH", "posts")}\"",
+            localString("CLOUD_UPLOAD_PATH", "posts"),
         )
         buildConfigField(
             "String",
             "CLOUD_COMMAND_PATH",
-            "\"${localString("CLOUD_COMMAND_PATH", "todos/19")}\"",
+            localString("CLOUD_COMMAND_PATH", "todos/19"),
         )
+        buildConfigField("String", "FIREBASE_PROJECT_ID", localString("FIREBASE_PROJECT_ID", firebaseProject?.get("project_id")?.toString().orEmpty()))
+        buildConfigField("String", "FIREBASE_DATABASE_URL", localString("FIREBASE_DATABASE_URL", firebaseProject?.get("firebase_url")?.toString().orEmpty()))
+        buildConfigField("String", "FIREBASE_APPLICATION_ID", localString("FIREBASE_APPLICATION_ID", firebaseAppId?.toString().orEmpty()))
+        buildConfigField("String", "FIREBASE_API_KEY", localString("FIREBASE_API_KEY", firebaseApiKey?.toString().orEmpty()))
+        buildConfigField("String", "FIREBASE_EMULATOR_HOST", quoted(""))
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", localString("FIREBASE_EMULATOR_HOST"))
+        }
         release {
             optimization {
                 enable = false
@@ -85,10 +113,16 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    implementation(libs.tensorflow.lite)
+    implementation(libs.litert)
     implementation(libs.vico.compose)
     implementation(libs.vico.compose.m3)
+    implementation(libs.koin.android)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.database)
+    implementation(libs.coroutines.play.services)
     testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -1,7 +1,7 @@
 package com.example.lr_1
 
-import com.example.lr_1.repository.RemoteCommandPayload
-import com.example.lr_1.repository.toDomainCommand
+import com.example.lr_1.data.remote.RemoteCommandPayload
+import com.example.lr_1.data.remote.toDomainCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
